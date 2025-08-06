@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: updf-portal
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn updf_portal.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.9.16
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: false
+      - key: DB_NAME
+        fromDatabase:
+          name: updf-portal-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: updf-portal-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: updf-portal-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: updf-portal-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: updf-portal-db
+          property: port
+
+databases:
+  - name: updf-portal-db
+    databaseName: updf_portal
+    user: updf_user 

@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - UPDF Family Welfare Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo-icon">UPDF</div>
+            <h1>Admin Dashboard</h1>
+        </div>
+        <div class="navbar-nav">
+            <a href="/" class="nav-link">🏠 Home</a>
+            <a href="/admin/" class="nav-link">⚙️ Django Admin</a>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <span>Administrator</span>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="section">
+            <h2>System Statistics</h2>
+            
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <p class="stat-number" id="total-users">{{ statistics.total_users }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Requests</h3>
+                    <p class="stat-number" id="total-requests">{{ statistics.total_requests }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Requests</h3>
+                    <p class="stat-number" id="pending-requests">{{ statistics.pending_requests }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Approved Requests</h3>
+                    <p class="stat-number" id="approved-requests">{{ statistics.approved_requests }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Rejected Requests</h3>
+                    <p class="stat-number" id="rejected-requests">{{ statistics.rejected_requests }}</p>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>Requests by Type</h3>
+                    <canvas id="requestsByTypeChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Requests by Status</h3>
+                    <canvas id="requestsByStatusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Data -->
+            <div class="recent-data">
+                <div class="recent-requests">
+                    <h3>Recent Requests</h3>
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-requests-table">
+                                {% for request in statistics.recent_requests %}
+                                <tr>
+                                    <td>{{ request.title }}</td>
+                                    <td>{{ request.user_name }}</td>
+                                    <td>{{ request.aid_type_display }}</td>
+                                    <td><span class="status-{{ request.status }}">{{ request.status_display }}</span></td>
+                                    <td>{{ request.date_submitted|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="recent-announcements">
+                    <h3>Recent Announcements</h3>
+                    <div class="announcements-list" id="recent-announcements-list">
+                        {% for announcement in statistics.recent_announcements %}
+                        <div class="announcement-item">
+                            <h4>{{ announcement.title }}</h4>
+                            <p>{{ announcement.content|truncatewords:20 }}</p>
+                            <small>Posted by {{ announcement.author_name }} on {{ announcement.date_posted|date:"M d, Y" }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Chart.js implementation
+        const requestsByTypeData = {{ statistics.requests_by_type|safe }};
+        const requestsByStatusData = {{ statistics.requests_by_status|safe }};
+
+        // Requests by Type Chart (Doughnut)
+        new Chart(document.getElementById('requestsByTypeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: requestsByTypeData.map(item => item.aid_type),
+                datasets: [{
+                    data: requestsByTypeData.map(item => item.count),
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB', 
+                        '#FFCE56',
+                        '#4BC0C0',
+                        '#9966FF'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Distribution by Request Type'
+                    }
+                }
+            }
+        });
+
+        // Requests by Status Chart (Bar)
+        new Chart(document.getElementById('requestsByStatusChart'), {
+            type: 'bar',
+            data: {
+                labels: requestsByStatusData.map(item => item.status),
+                datasets: [{
+                    label: 'Number of Requests',
+                    data: requestsByStatusData.map(item => item.count),
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB',
+                        '#FFCE56'
+                    ],
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Requests by Status'
+                    }
+                }
+            }
+        });
+
+        // Real-time updates (every 30 seconds)
+        setInterval(() => {
+            fetch('/api/dashboard/statistics/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('total-users').textContent = data.total_users;
+                    document.getElementById('total-requests').textContent = data.total_requests;
+                    document.getElementById('pending-requests').textContent = data.pending_requests;
+                    document.getElementById('approved-requests').textContent = data.approved_requests;
+                    document.getElementById('rejected-requests').textContent = data.rejected_requests;
+                })
+                .catch(error => console.error('Error updating statistics:', error));
+        }, 30000);
+    </script>
+</body>
+</html> 

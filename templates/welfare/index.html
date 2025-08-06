@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPDF Family Welfare Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="login-page">
+    <div id="app">
+        <!-- Login/Registration Form -->
+        <div id="auth-container" class="auth-container">
+            <div class="auth-header">
+                <h1>UPDF Family Welfare Portal</h1>
+                <p>Welcome to the Uganda People's Defence Force Family Welfare Portal</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showLogin()">Login</button>
+                <button class="tab-btn" onclick="showRegister()">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            
+            <!-- Registration Form -->
+            <form id="register-form" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Phone Number</label>
+                    <input type="tel" id="reg-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-rank">Spouse's Military Rank</label>
+                    <select id="reg-rank" required>
+                        <option value="">Select Rank</option>
+                        <option value="Private">Private</option>
+                        <option value="Corporal">Corporal</option>
+                        <option value="Sergeant">Sergeant</option>
+                        <option value="Staff Sergeant">Staff Sergeant</option>
+                        <option value="Lieutenant">Lieutenant</option>
+                        <option value="Captain">Captain</option>
+                        <option value="Major">Major</option>
+                        <option value="Colonel">Colonel</option>
+                        <option value="Brigadier">Brigadier</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reg-unit">Military Unit</label>
+                    <input type="text" id="reg-unit" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm-password">Confirm Password</label>
+                    <input type="password" id="reg-confirm-password" required>
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+        </div>
+        
+        <!-- Dashboard (hidden initially) -->
+        <div id="dashboard" style="display: none;">
+            <!-- Navigation -->
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <div class="logo-icon">UPDF</div>
+                    <h1>Family Welfare Portal</h1>
+                </div>
+                <div class="navbar-nav">
+                    <a href="#" class="nav-link active" onclick="showDashboard()">🏠 Home</a>
+                    <a href="#" class="nav-link" onclick="showAidRequest()">📝 Aid Request</a>
+                    <a href="#" class="nav-link" onclick="showSupportPrograms()">💼 Support Programs</a>
+                    <a href="#" class="nav-link" onclick="showAnnouncements()">📢 Announcements</a>
+                    <a href="#" class="nav-link" onclick="showAdminDashboard()" id="admin-link" style="display: none;">⚙️ Admin</a>
+                </div>
+                <div class="navbar-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <span id="user-name">User</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </nav>
+            
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Dashboard Content -->
+                <div id="dashboard-content">
+                    <div class="section">
+                        <h2>Welcome to UPDF Family Welfare Portal</h2>
+                        <div class="dashboard-cards">
+                            <div class="card" onclick="showAidRequest()">
+                                <h3>📝 Submit Aid Request</h3>
+                                <p>Submit a new request for welfare assistance</p>
+                            </div>
+                            <div class="card" onclick="showSupportPrograms()">
+                                <h3>💼 View Support Programs</h3>
+                                <p>Browse available welfare support programs</p>
+                            </div>
+                            <div class="card" onclick="showAnnouncements()">
+                                <h3>📢 Check Announcements</h3>
+                                <p>View latest updates and announcements</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Other content sections will be loaded dynamically -->
+            </main>
+        </div>
+    </div>
+    
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html> 
